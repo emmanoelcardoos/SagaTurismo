@@ -17,9 +17,7 @@ import {
   FileCheck2,
   CalendarDays,
   Users,
-  UserPlus,
-  AlertTriangle,
-  Lock
+  UserPlus
 } from 'lucide-react';
 import { jakarta, inter } from "@/lib/fonts";
 
@@ -524,30 +522,6 @@ export default function CadastroPage() {
         </div>
       </section>
 
-      {/* ── AVISO DE EMISSÕES SUSPENSAS ── */}
-      <section className="bg-[#FDFCF7] px-4 pt-8 md:pt-12 sm:px-6">
-        <div className="mx-auto max-w-5xl">
-          <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-5 rounded-[2rem] border-2 border-amber-300 bg-amber-50 p-5 md:p-7 shadow-lg shadow-amber-100/60 animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="flex h-12 w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-amber-950">
-              <AlertTriangle className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.5} />
-            </div>
-            <div className="text-left">
-              <span className="inline-flex rounded-full bg-amber-400/60 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-amber-900 mb-2">
-                Aviso Importante
-              </span>
-              <h2 className={`${jakarta.className} text-lg md:text-xl font-black text-amber-900 mb-2`}>
-                Emissões temporariamente suspensas
-              </h2>
-              <p className="text-sm md:text-base font-medium text-amber-800 leading-relaxed">
-                Informamos que as emissões de novas carteiras de residente estão <strong>temporariamente suspensas</strong>.
-                Estamos trabalhando para que o serviço volte à normalidade com a maior brevidade possível.
-                Agradecemos a sua compreensão e pedimos desculpas pelo transtorno.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ========================================================= */}
       {/* VISTA 1: ECRÃ DE SELEÇÃO INICIAL */}
       {/* ========================================================= */}
@@ -565,28 +539,23 @@ export default function CadastroPage() {
 
             <div className="grid md:grid-cols-2 gap-6 md:gap-8">
               {/* BLOCO 1: NOVO CADASTRO */}
-              {/* BLOCO 1: NOVO CADASTRO (BLOQUEADO — EMISSÕES SUSPENSAS) */}
-              <div
-                aria-disabled="true"
-                title="Emissões de novas carteiras temporariamente suspensas"
-                className="group relative flex flex-col items-center text-center p-8 md:p-12 rounded-[2.5rem] bg-slate-50 border-[3px] border-slate-200 opacity-70 cursor-not-allowed select-none"
+              <button
+                onClick={() => { setView('novo'); setErrors({}); }}
+                className="group relative flex flex-col items-center text-center p-8 md:p-12 rounded-[2.5rem] bg-white border-[3px] border-slate-100 hover:border-[#00577C] hover:shadow-2xl transition-all duration-300"
               >
-                <span className="absolute top-5 right-5 inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-amber-800">
-                  <Lock size={12} strokeWidth={3} /> Suspenso
-                </span>
-                <div className="w-20 h-20 rounded-full bg-slate-200 text-slate-400 flex items-center justify-center mb-6">
+                <div className="w-20 h-20 rounded-full bg-blue-50 text-[#00577C] flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-[#00577C] group-hover:text-white transition-all">
                   <User size={36} strokeWidth={2.5} />
                 </div>
-                <h3 className={`${jakarta.className} text-xl md:text-2xl font-black text-slate-500 mb-3`}>
+                <h3 className={`${jakarta.className} text-xl md:text-2xl font-black text-slate-900 mb-3`}>
                   Fazer Novo Cadastro
                 </h3>
-                <p className="text-sm text-slate-400 font-medium mb-8">
+                <p className="text-sm text-slate-500 font-medium mb-8">
                   Para cidadãos que ainda não emitiram a Carteira Digital de Residente. Será necessário enviar comprovante de residência.
                 </p>
-                <div className="mt-auto flex items-center gap-2 text-slate-400 font-bold uppercase tracking-widest text-xs">
-                  <Lock size={16} /> Indisponível
+                <div className="mt-auto flex items-center gap-2 text-[#00577C] font-bold uppercase tracking-widest text-xs">
+                  Avançar <ArrowRight size={16} />
                 </div>
-              </div>
+              </button>
 
               {/* BLOCO 2: ADICIONAR DEPENDENTE */}
               <button
