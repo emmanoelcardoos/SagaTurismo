@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
 import { portalFetchJson } from "@/lib/portalApi";
@@ -197,6 +197,9 @@ export default function PortalEmissao() {
   const [foto, setFoto] = useState<File | null>(null);
   const [metodoNovaEmissao, setMetodoNovaEmissao] = useState("dinheiro");
   const [savingManual, setSavingManual] = useState(false);
+  const [feedbackManual, setFeedbackManual] = useState("");
+  // Trava síncrona: o estado só desativa o botão no render seguinte
+  const emissaoEmCurso = useRef(false);
 
   const mascaraCPF = (valor: string) => {
     return valor
@@ -301,14 +304,17 @@ export default function PortalEmissao() {
 
   async function handleEmitirManual(e: React.FormEvent) {
     e.preventDefault();
+    if (emissaoEmCurso.current) return;
     if (!form.nome || !form.cpf || !form.email || !form.data_nascimento || !foto) {
       alert("Preencha todos os campos e anexe a fotografia.");
       return;
     }
     if (!confirm(`Confirmar emissão de nova carteira para ${form.nome}?`)) return;
 
+    emissaoEmCurso.current = true;
     setSavingManual(true);
-    setFeedbackAcao("Enviando fotografia...");
+    setFeedbackAcao("");
+    setFeedbackManual("Enviando fotografia...");
     setPixGerado(null);
 
     try {
@@ -323,7 +329,7 @@ export default function PortalEmissao() {
       const { data: pubUrl } = supabase.storage.from("galeria").getPublicUrl(path);
       const fotoUrlCompleta = pubUrl.publicUrl;
 
-      setFeedbackAcao("Registrando cidadão...");
+      setFeedbackManual("Registrando cidadão...");
 
       const statusFinal = metodoNovaEmissao === "dinheiro" ? "ativo" : "aguardando_pagamento";
 
@@ -358,7 +364,7 @@ export default function PortalEmissao() {
           method: "POST",
           body: JSON.stringify(reqBody),
         });
-        setFeedbackAcao("Cidadão registrado. Carteira enviada por e-mail.");
+        setFeedbackManual("Cidadão registrado. Carteira enviada por e-mail.");
       } else {
         const data = await portalFetchJson("/api/v1/pagamentos/carteira-bb", {
           method: "POST",
@@ -370,15 +376,17 @@ export default function PortalEmissao() {
           copiaCola: data.pix_copia_cola,
           msg: "PIX de R$ 20,00 gerado. A carteira será enviada automaticamente após o pagamento.",
         });
-        setFeedbackAcao("");
+        setFeedbackManual("PIX gerado com sucesso. O QR Code está no topo da página.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       setForm({ nome: "", cpf: "", email: "", data_nascimento: "" });
       setFoto(null);
     } catch (err: any) {
       console.error(err);
-      setFeedbackAcao(`Erro: ${err.message}`);
+      setFeedbackManual(`Erro: ${err.message}`);
     } finally {
+      emissaoEmCurso.current = false;
       setSavingManual(false);
     }
   }
@@ -566,7 +574,7 @@ export default function PortalEmissao() {
               </button>
             </form>
 
-            {feedbackAcao && !savingManual && <FeedbackInline feedback={feedbackAcao} />}
+            {feedbackAcao && <FeedbackInline feedback={feedbackAcao} />}
 
             {/* Resultados */}
             {resultados.length > 0 && (
@@ -964,7 +972,7 @@ export default function PortalEmissao() {
               </FormField>
             </div>
 
-            {feedbackAcao && savingManual && <FeedbackInline feedback={feedbackAcao} />}
+            {feedbackManual && <FeedbackInline feedback={feedbackManual} />}
 
             <div
               className="pt-4 border-t flex items-center justify-between gap-3 flex-wrap"
