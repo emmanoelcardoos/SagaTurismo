@@ -15,6 +15,7 @@ from app.routes import (
     notificacoes,
     suporte,
     admin_residentes,
+    app_mobile,
 )
 from app.services.expiracao_service import executar_rotina_expiracao_carteiras
 
@@ -86,6 +87,9 @@ app.include_router(admin_residentes.router)
 
 # ◄── NOVA ROTA ADICIONADA AQUI: Help Desk / Atendimento ao Cidadão
 app.include_router(suporte.router, prefix="/api/v1", tags=["Suporte e Atendimento"])
+
+# App mobile (consulta de carteira e moderação do Mural, sem segredos no bundle)
+app.include_router(app_mobile.router)
 
 @app.get("/")
 def read_root():

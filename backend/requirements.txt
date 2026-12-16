@@ -12,3 +12,4 @@ Pillow>=11.0.0
 resend
 svglib
 reportlab
+PyJWT[crypto]>=2.8
