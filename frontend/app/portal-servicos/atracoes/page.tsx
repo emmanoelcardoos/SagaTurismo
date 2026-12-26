@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   MapPin, Plus, Loader2, Save, Image as ImageIcon, Phone,
   ArrowLeft, Tag, Hash, Star, Pencil, Trash2,
@@ -279,6 +280,7 @@ export default function PortalAtracoes() {
 
     if (editando) await supabase.from("atracoes").update(payload).eq("id", editando.id);
     else await supabase.from("atracoes").insert(payload);
+    void revalidarVitrine("atracoes");
 
     setFeedback(editando ? "Atração atualizada." : "Atração publicada.");
     setTimeout(() => {
@@ -292,6 +294,7 @@ export default function PortalAtracoes() {
   async function handleDelete(id: string) {
     if (!confirm("Remover esta atração da vitrine?")) return;
     await supabase.from("atracoes").delete().eq("id", id);
+    void revalidarVitrine("atracoes");
     fetchAtracoes();
   }
 

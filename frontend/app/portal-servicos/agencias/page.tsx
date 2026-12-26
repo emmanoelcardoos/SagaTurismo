@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Briefcase, Plus, Loader2, Save, Phone, Upload, Trash2,
   ArrowLeft, FileText, Camera, Layers, Eye, EyeOff,
@@ -199,6 +200,7 @@ export default function PortalAgencias() {
 
   async function toggleAtivo(id: string, estadoAtual: boolean) {
     await supabase.from("agencias").update({ ativo: !estadoAtual }).eq("id", id);
+    void revalidarVitrine("agencias");
     fetchAgencias();
   }
 
@@ -316,6 +318,7 @@ export default function PortalAgencias() {
 
       if (editando) await supabase.from("agencias").update(payload).eq("id", editando.id);
       else await supabase.from("agencias").insert([payload]);
+      void revalidarVitrine("agencias");
 
       setFeedback("Agência salva com sucesso.");
       setTimeout(() => {
@@ -333,6 +336,7 @@ export default function PortalAgencias() {
   async function handleDelete(id: string) {
     if (!confirm("Remover esta agência permanentemente?")) return;
     await supabase.from("agencias").delete().eq("id", id);
+    void revalidarVitrine("agencias");
     fetchAgencias();
   }
 

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Building2, Plus, Loader2, Save, Image as ImageIcon, Phone,
   MapPin, ArrowLeft, FileText, Camera, Layers,
@@ -285,6 +286,7 @@ export default function PortalHoteis() {
       if (erroBd) throw new Error(erroBd.message);
 
       setFeedback(editando ? "Alojamento atualizado." : "Alojamento publicado.");
+      void revalidarVitrine("hoteis");
       setTimeout(() => {
         setShowForm(false);
         setFeedback("");
@@ -300,11 +302,13 @@ export default function PortalHoteis() {
   async function handleDelete(id: string) {
     if (!confirm("Remover permanentemente este alojamento?")) return;
     await supabase.from("hoteis").delete().eq("id", id);
+    void revalidarVitrine("hoteis");
     fetchHoteis();
   }
 
   async function toggleAtivo(id: string, estadoAtual: boolean) {
     await supabase.from("hoteis").update({ ativo: !estadoAtual }).eq("id", id);
+    void revalidarVitrine("hoteis");
     fetchHoteis();
   }
 

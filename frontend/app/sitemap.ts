@@ -2,7 +2,7 @@
 import type { MetadataRoute } from 'next';
 import { supabase } from '@/lib/supabase';
 
-export const revalidate = 3600; // regenera a cada 1 hora
+export const revalidate = 60; // máx. 60s em cache; edições imediatas via /api/revalidate
 
 const BASE_URL = 'https://turismo.saogeraldodoaraguaia.pa.gov.br';
 
@@ -107,18 +107,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  // ── Notícias (Mantido com ID) ──
-  const { data: noticias } = await supabase
-    .from('noticias')
-    .select('id, data_publicacao');
-
-  const noticiasUrls: MetadataRoute.Sitemap = (noticias ?? []).map((n) => ({
-    url: `${BASE_URL}/noticias/${n.id}`,
-    lastModified: n.data_publicacao ? new Date(n.data_publicacao) : now,
-    changeFrequency: 'weekly',
-    priority: 0.7,
-  }));
-
   // ════════════════════════════════════════════
   //  3. COMBINAR TUDO
   // ════════════════════════════════════════════
@@ -128,6 +116,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...comunidadesUrls,
     ...eventosUrls,
     ...blogUrls,
-    ...noticiasUrls,
   ];
 }

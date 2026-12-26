@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Compass, Plus, Loader2, Save, Image as ImageIcon, Trash2,
   Upload, ArrowLeft, FileText, MapPin, Camera,
@@ -342,6 +343,7 @@ export default function PortalComunidades() {
     }
 
     setFeedback("Comunidade salva.");
+    void revalidarVitrine("comunidades", "comunidade_pontos");
     setTimeout(() => {
       setShowForm(false);
       setSaving(false);
@@ -354,6 +356,7 @@ export default function PortalComunidades() {
     if (!confirm("Remover esta comunidade? Todos os pontos associados também serão apagados.")) return;
     await supabase.from("comunidade_pontos").delete().eq("comunidade_id", id);
     await supabase.from("comunidades").delete().eq("id", id);
+    void revalidarVitrine("comunidades", "comunidade_pontos");
     fetchComunidades();
   }
 

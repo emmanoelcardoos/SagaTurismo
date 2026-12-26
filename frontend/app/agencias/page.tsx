@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 };
 
 // ── Revalida a cada 1h ──
-export const revalidate = 3600;
+export const revalidate = 60; // máx. 60s em cache; edições imediatas via /api/revalidate
 
 // ── 2. Página (Server Component) ──
 export default async function AgenciasPage() {

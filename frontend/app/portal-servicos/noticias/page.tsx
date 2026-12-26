@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Newspaper, Plus, Loader2, Save, Image as ImageIcon,
   ArrowLeft, Tag, Calendar, User, Eye, EyeOff,
@@ -722,6 +723,7 @@ export default function PortalBlog() {
       return;
     }
     setMsg("sucesso", estadoAtual ? "Artigo ocultado." : "Artigo publicado.");
+    void revalidarVitrine("blog");
     fetchPosts();
     setTimeout(() => setFeedback(""), 2000);
   }
@@ -806,6 +808,8 @@ export default function PortalBlog() {
       setMsg("sucesso", "Novo artigo publicado!");
     }
 
+    void revalidarVitrine("blog");
+
     setTimeout(() => {
       setShowForm(false);
       setSaving(false);
@@ -832,6 +836,7 @@ export default function PortalBlog() {
     }
 
     setMsg("sucesso", "Artigo apagado.");
+    void revalidarVitrine("blog");
     fetchPosts();
     setTimeout(() => setFeedback(""), 2000);
   }

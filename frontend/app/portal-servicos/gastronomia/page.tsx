@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Utensils, Plus, Loader2, Save, Image as ImageIcon, Phone,
   MapPin, Upload, Trash2, ArrowLeft, FileText,
@@ -318,6 +319,7 @@ export default function PortalGastronomia() {
       if (erroBd) throw new Error(erroBd.message);
 
       setFeedback("Salvo com sucesso.");
+      void revalidarVitrine("gastronomia");
       setTimeout(() => {
         setShowForm(false);
         setFeedback("");
@@ -333,6 +335,7 @@ export default function PortalGastronomia() {
   async function handleDelete(id: string) {
     if (!confirm("Remover da vitrine permanentemente?")) return;
     await supabase.from("gastronomia").delete().eq("id", id);
+    void revalidarVitrine("gastronomia");
     fetchRestaurantes();
   }
 

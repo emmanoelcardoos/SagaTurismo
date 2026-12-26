@@ -4,6 +4,10 @@ import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import AtracaoClient, { type Atracao, type PontoInteresse } from "./AtracaoClient";
 
+// Sem isto o Next 14 guarda a página em cache indefinidamente (fetch force-cache).
+export const revalidate = 60; // edições imediatas via /api/revalidate
+
+
 const BASE_URL = "https://turismo.saogeraldodoaraguaia.pa.gov.br";
 
 type Props = {

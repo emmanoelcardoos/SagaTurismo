@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Calendar as CalendarIcon, AlertCircle, CheckCircle2, FileSpreadsheet,
   Plus, Loader2, Save, Image as ImageIcon, MapPin, Sparkles,
@@ -219,6 +220,7 @@ export default function PortalEventos() {
   async function handleDeleteEvento(id: string) {
     if (!confirm("Remover este evento permanentemente?")) return;
     await supabase.from("eventos").delete().eq("id", id);
+    void revalidarVitrine("eventos");
     fetchEventos();
   }
 
@@ -279,6 +281,7 @@ export default function PortalEventos() {
       } catch (err) { console.error(`Falha: ${evento.titulo}`, err); }
     }
     setFeedback(`${sucessos} de ${eventosPreview.length} eventos guardados com sucesso.`);
+    if (sucessos > 0) void revalidarVitrine("eventos");
     setFase("sucesso");
   };
 
@@ -325,6 +328,7 @@ export default function PortalEventos() {
       const { error: erroBd } = editando ? await supabase.from("eventos").update(payload).eq("id", editando.id) : await supabase.from("eventos").insert([payload]);
       if (erroBd) throw new Error(erroBd.message);
       setFeedback(editando ? "Evento atualizado." : "Evento publicado.");
+      void revalidarVitrine("eventos");
       setFase("sucesso");
     } catch (err: any) { setFeedback(`Erro: ${err.message}`); } finally { setSavingManual(false); }
   };

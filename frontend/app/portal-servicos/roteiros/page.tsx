@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
+import { revalidarVitrine } from "@/lib/revalidarVitrine";
 import {
   Route, Plus, Loader2, Save, Camera, Trash2, ArrowLeft,
   FileText, MapPin, Layers, Eye, EyeOff, Pencil, Inbox, Search, X,
@@ -376,6 +377,7 @@ export default function PortalRoteiros() {
       }
 
       setFeedback(editando ? "Roteiro atualizado." : "Roteiro publicado.");
+      void revalidarVitrine("roteiros_turisticos", "roteiros_turisticos_pontos");
       setTimeout(() => {
         setShowForm(false);
         setSaving(false);
@@ -392,6 +394,7 @@ export default function PortalRoteiros() {
     if (!confirm("Remover permanentemente este roteiro? Todos os pontos serão apagados.")) return;
     await supabase.from("roteiros_turisticos_pontos").delete().eq("roteiro_id", id);
     await supabase.from("roteiros_turisticos").delete().eq("id", id);
+    void revalidarVitrine("roteiros_turisticos", "roteiros_turisticos_pontos");
     fetchRoteiros();
   }
 
@@ -1541,6 +1544,7 @@ export default function PortalRoteiros() {
                       <button
                         onClick={async () => {
                           await supabase.from("roteiros_turisticos").update({ ativo: !r.ativo }).eq("id", r.id);
+                          void revalidarVitrine("roteiros_turisticos");
                           fetchRoteiros();
                         }}
                         className="w-8 h-8 rounded-md flex items-center justify-center transition-colors"
