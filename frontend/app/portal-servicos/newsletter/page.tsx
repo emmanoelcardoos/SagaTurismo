@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import {
   Loader2, Send, Users, UserX, CheckCircle2, AlertTriangle, Info,
   FileText, Inbox, Search, X, Calendar, Code2, Type,
-  AtSign, Mail, ExternalLink,
+  AtSign, Mail, ExternalLink, Eye, Monitor, Smartphone,
 } from "lucide-react";
 
 // ─── PALETA ENTERPRISE ───
@@ -221,6 +221,8 @@ export default function PortalNewsletter() {
 
   const [assunto, setAssunto] = useState("");
   const [textoHtml, setTextoHtml] = useState("");
+  const [abaEditor, setAbaEditor] = useState<"codigo" | "preview">("codigo");
+  const [modoPreview, setModoPreview] = useState<"desktop" | "mobile">("desktop");
 
   useEffect(() => { fetchInscritos(); }, []);
 
@@ -409,6 +411,43 @@ export default function PortalNewsletter() {
                     HTML
                   </span>
                 }
+                action={
+                  <div
+                    className="inline-flex items-center p-0.5 rounded-md border shrink-0"
+                    style={{ borderColor: LINE, background: SURFACE }}
+                    role="tablist"
+                    aria-label="Modo do editor de newsletter"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={abaEditor === "codigo"}
+                      onClick={() => setAbaEditor("codigo")}
+                      className="h-7 px-2.5 rounded text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      style={{
+                        background: abaEditor === "codigo" ? INK : "transparent",
+                        color: abaEditor === "codigo" ? "#FFFFFF" : MUTED,
+                      }}
+                    >
+                      <Code2 size={12} />
+                      Código
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={abaEditor === "preview"}
+                      onClick={() => setAbaEditor("preview")}
+                      className="h-7 px-2.5 rounded text-[11.5px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      style={{
+                        background: abaEditor === "preview" ? INK : "transparent",
+                        color: abaEditor === "preview" ? "#FFFFFF" : MUTED,
+                      }}
+                    >
+                      <Eye size={12} />
+                      Pré-visualização
+                    </button>
+                  </div>
+                }
               />
 
               <form onSubmit={handleDisparar} className="p-5 space-y-4">
@@ -437,33 +476,150 @@ export default function PortalNewsletter() {
                   />
                 </FormField>
 
-                <FormField
-                  label="Código HTML completo"
-                  icon={<Code2 size={10} />}
-                  required
-                  hint="Cole o código gerado no editor externo (Mailchimp, Figma, HTML puro, etc.)."
-                  contador={{ atual: textoHtml.length }}
-                >
-                  <textarea
-                    rows={16}
-                    value={textoHtml}
-                    onChange={(e) => setTextoHtml(e.target.value)}
-                    className={`${inputCls} font-mono !text-[11.5px] !leading-relaxed resize-y min-h-[340px]`}
-                    style={{
-                      background: INK,
-                      color: "#E2E8F0",
-                      borderColor: INK,
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.boxShadow = `0 0 0 3px rgba(10,14,20,0.12)`;
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.boxShadow = "none";
-                    }}
-                    placeholder="<!DOCTYPE html>..."
+                {abaEditor === "codigo" ? (
+                  <FormField
+                    label="Código HTML completo"
+                    icon={<Code2 size={10} />}
                     required
-                  />
-                </FormField>
+                    hint="Cole o código gerado no editor externo (Mailchimp, Figma, HTML puro, etc.)."
+                    contador={{ atual: textoHtml.length }}
+                  >
+                    <textarea
+                      rows={16}
+                      value={textoHtml}
+                      onChange={(e) => setTextoHtml(e.target.value)}
+                      className={`${inputCls} font-mono !text-[11.5px] !leading-relaxed resize-y min-h-[340px]`}
+                      style={{
+                        background: INK,
+                        color: "#E2E8F0",
+                        borderColor: INK,
+                      }}
+                      onFocus={(e) => {
+                        e.currentTarget.style.boxShadow = `0 0 0 3px rgba(10,14,20,0.12)`;
+                      }}
+                      onBlur={(e) => {
+                        e.currentTarget.style.boxShadow = "none";
+                      }}
+                      placeholder="<!DOCTYPE html>..."
+                      required
+                    />
+                  </FormField>
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span
+                        className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em]"
+                        style={{ color: MUTED }}
+                      >
+                        <Eye size={10} />
+                        Pré-visualização renderizada
+                      </span>
+                      <div
+                        className="inline-flex items-center p-0.5 rounded-md border"
+                        style={{ borderColor: LINE, background: BG }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setModoPreview("desktop")}
+                          className="h-6 px-2 rounded text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                          style={{
+                            background: modoPreview === "desktop" ? SURFACE : "transparent",
+                            color: modoPreview === "desktop" ? INK : MUTED,
+                          }}
+                          title="Visualização Desktop"
+                        >
+                          <Monitor size={11} />
+                          Desktop
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setModoPreview("mobile")}
+                          className="h-6 px-2 rounded text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                          style={{
+                            background: modoPreview === "mobile" ? SURFACE : "transparent",
+                            color: modoPreview === "mobile" ? INK : MUTED,
+                          }}
+                          title="Visualização Mobile (375px)"
+                        >
+                          <Smartphone size={11} />
+                          Mobile
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      className="rounded-md border overflow-hidden"
+                      style={{ borderColor: LINE, background: BG }}
+                    >
+                      {/* Cabeçalho simulado do e-mail */}
+                      <div
+                        className="px-4 py-2.5 border-b flex items-center justify-between gap-3 text-[11.5px]"
+                        style={{ borderColor: LINE, background: SURFACE }}
+                      >
+                        <div className="min-w-0 flex items-center gap-2">
+                          <span className="font-semibold shrink-0" style={{ color: MUTED }}>
+                            Assunto:
+                          </span>
+                          <span
+                            className="font-semibold truncate"
+                            style={{ color: assunto ? INK : SUBTLE }}
+                          >
+                            {assunto || "(sem assunto definido)"}
+                          </span>
+                        </div>
+                        <span className="text-[10.5px] shrink-0 num" style={{ color: SUBTLE }}>
+                          {modoPreview === "mobile" ? "375px" : "100%"}
+                        </span>
+                      </div>
+
+                      {textoHtml.trim() ? (
+                        <div className="p-3 sm:p-4 flex justify-center overflow-x-auto">
+                          <iframe
+                            title="Pré-visualização da newsletter"
+                            srcDoc={textoHtml}
+                            sandbox="allow-popups allow-popups-to-escape-sandbox"
+                            className="bg-white border rounded transition-all duration-200"
+                            style={{
+                              borderColor: LINE,
+                              width: modoPreview === "mobile" ? "375px" : "100%",
+                              maxWidth: "100%",
+                              height: "460px",
+                            }}
+                          />
+                        </div>
+                      ) : (
+                        <div className="py-16 px-6 text-center min-h-[340px] flex flex-col items-center justify-center">
+                          <div
+                            className="w-11 h-11 rounded-lg mb-3 flex items-center justify-center"
+                            style={{ background: LINE_2, color: MUTED }}
+                          >
+                            <Eye size={19} />
+                          </div>
+                          <p
+                            className={`${jakarta.className} text-[13px] font-bold`}
+                            style={{ color: INK }}
+                          >
+                            Nenhum código HTML para pré-visualizar
+                          </p>
+                          <p
+                            className="text-[11.5px] mt-1 max-w-[280px] leading-relaxed"
+                            style={{ color: MUTED }}
+                          >
+                            Cole o código HTML da campanha na aba Código para conferir o layout antes do disparo.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setAbaEditor("codigo")}
+                            className="mt-4 h-8 px-3 rounded-md text-[11.5px] font-semibold border transition-colors"
+                            style={{ borderColor: LINE, background: SURFACE, color: INK }}
+                          >
+                            Ir para Código
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {feedback && <FeedbackInline feedback={feedback} />}
 

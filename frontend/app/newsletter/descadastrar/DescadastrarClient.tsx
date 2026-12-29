@@ -9,10 +9,8 @@ import {
   CheckCircle2,
   Compass,
   Loader2,
-  Mail,
   MailX,
   RefreshCw,
-  ShieldCheck,
 } from 'lucide-react';
 import { jakarta, inter } from '@/lib/fonts';
 
@@ -177,16 +175,6 @@ export default function DescadastrarClient() {
       className={`${inter.className} min-h-[calc(100vh-12rem)] bg-[#FDFCF7] text-slate-900 pt-28 md:pt-36 pb-20 px-4 sm:px-6`}
     >
       <div className="max-w-xl mx-auto">
-        {/* Badge institucional */}
-        <div className="flex justify-center mb-6">
-          <span
-            className={`${jakarta.className} inline-flex items-center gap-2 bg-white border border-slate-200/80 text-[#00577C] px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] shadow-sm`}
-          >
-            <Mail size={13} className="text-[#009640]" />
-            Newsletter Oficial · SagaTurismo
-          </span>
-        </div>
-
         {/* Card principal */}
         <div className="bg-white rounded-3xl md:rounded-[2.25rem] border border-slate-200/90 shadow-[0_20px_60px_-20px_rgba(0,87,124,0.12)] overflow-hidden relative">
           {/* Barra superior da identidade visual */}
@@ -229,19 +217,10 @@ export default function DescadastrarClient() {
                 </p>
 
                 {dados.emailMascarado && (
-                  <div className="w-full bg-[#FDFCF7] border border-slate-200 rounded-2xl px-5 py-4 mb-6 text-left flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400 mb-0.5">
-                        E-mail identificado
-                      </p>
-                      <p className="text-sm sm:text-base font-bold text-slate-800 truncate">
-                        {dados.emailMascarado}
-                      </p>
-                    </div>
-                    <span className="shrink-0 inline-flex items-center gap-1 bg-emerald-50 text-[#009640] border border-emerald-200/70 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
-                      <ShieldCheck size={12} />
-                      Ativo
-                    </span>
+                  <div className="w-full bg-[#FDFCF7] border border-slate-200 rounded-2xl px-5 py-4 mb-6 text-center">
+                    <p className="text-sm sm:text-base font-bold text-slate-800 break-all">
+                      {dados.emailMascarado}
+                    </p>
                   </div>
                 )}
 
@@ -300,10 +279,7 @@ export default function DescadastrarClient() {
                 </p>
 
                 {dados.emailMascarado && (
-                  <div className="w-full bg-[#FDFCF7] border border-slate-200 rounded-2xl px-5 py-4 mb-7 text-left space-y-1">
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
-                      Registro atualizado
-                    </p>
+                  <div className="w-full bg-[#FDFCF7] border border-slate-200 rounded-2xl px-5 py-4 mb-7 text-center space-y-1">
                     <p className="text-sm sm:text-base font-bold text-slate-800 break-all">
                       {dados.emailMascarado}
                     </p>
