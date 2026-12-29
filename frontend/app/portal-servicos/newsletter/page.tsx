@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { jakarta, inter } from "@/lib/fonts";
 import { supabase } from "@/lib/supabase";
 import {
-  Loader2, Send, Users, CheckCircle2, AlertTriangle, Info,
+  Loader2, Send, Users, UserX, CheckCircle2, AlertTriangle, Info,
   FileText, Inbox, Search, X, Calendar, Code2, Type,
   AtSign, Mail, ExternalLink,
 } from "lucide-react";
@@ -213,6 +213,7 @@ function FeedbackInline({ feedback }: { feedback: string }) {
 
 export default function PortalNewsletter() {
   const [inscritos, setInscritos] = useState<any[]>([]);
+  const [descadastradosCount, setDescadastradosCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -225,11 +226,19 @@ export default function PortalNewsletter() {
 
   async function fetchInscritos() {
     setLoading(true);
-    const { data } = await supabase
-      .from("newsletter_inscritos")
-      .select("*")
-      .order("criado_em", { ascending: false });
-    if (data) setInscritos(data);
+    const [ativosRes, descadastradosRes] = await Promise.all([
+      supabase
+        .from("newsletter_inscritos")
+        .select("*")
+        .eq("ativo", true)
+        .order("criado_em", { ascending: false }),
+      supabase
+        .from("newsletter_inscritos")
+        .select("*", { count: "exact", head: true })
+        .eq("ativo", false),
+    ]);
+    if (ativosRes.data) setInscritos(ativosRes.data);
+    setDescadastradosCount(descadastradosRes.count ?? 0);
     setLoading(false);
   }
 
@@ -239,18 +248,21 @@ export default function PortalNewsletter() {
       setFeedback("Erro: preencha o assunto e cole o código HTML da newsletter.");
       return;
     }
-    if (inscritos.length === 0) {
-      setFeedback("Erro: não existem e-mails registrados na base de dados para envio.");
+
+    const listaEmails = inscritos
+      .filter((i) => i.ativo === true && Boolean(i.email))
+      .map((i) => i.email);
+
+    if (listaEmails.length === 0) {
+      setFeedback("Erro: não existem e-mails ativos na base de dados para envio.");
       return;
     }
-    if (!confirm(`Tem certeza que deseja disparar esta newsletter para ${inscritos.length} inscritos?`)) {
+    if (!confirm(`Tem certeza que deseja disparar esta newsletter para ${listaEmails.length} inscritos ativos?`)) {
       return;
     }
 
     setEnviando(true);
     setFeedback("Preparando disparos em lote...");
-
-    const listaEmails = inscritos.map((i) => i.email);
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -268,7 +280,7 @@ export default function PortalNewsletter() {
       );
 
       if (response.ok) {
-        setFeedback(`Sucesso! Newsletter disparada para ${inscritos.length} destinatários.`);
+        setFeedback(`Sucesso! Newsletter disparada para ${listaEmails.length} destinatários ativos.`);
         setAssunto("");
         setTextoHtml("");
         setTimeout(() => setFeedback(""), 5000);
@@ -325,35 +337,53 @@ export default function PortalNewsletter() {
           </div>
 
           {/* Status da base */}
-          <div
-            className="inline-flex items-center gap-2 h-9 px-3 rounded-md border self-start sm:self-auto"
-            style={{ borderColor: LINE, background: SURFACE }}
-          >
-            {loading ? (
-              <>
-                <Loader2 size={13} className="animate-spin" style={{ color: SUBTLE }} />
-                <span className="text-[12px] font-medium" style={{ color: MUTED }}>
-                  Verificando...
-                </span>
-              </>
-            ) : (
-              <>
-                <div className="relative">
-                  <Users size={13} style={{ color: temInscritos ? INK : SUBTLE }} />
-                  {temInscritos && (
-                    <span
-                      className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full dot-pulse"
-                      style={{ background: SUCCESS }}
-                    />
-                  )}
-                </div>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <div
+              className="inline-flex items-center gap-2 h-9 px-3 rounded-md border"
+              style={{ borderColor: LINE, background: SURFACE }}
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={13} className="animate-spin" style={{ color: SUBTLE }} />
+                  <span className="text-[12px] font-medium" style={{ color: MUTED }}>
+                    Verificando...
+                  </span>
+                </>
+              ) : (
+                <>
+                  <div className="relative">
+                    <Users size={13} style={{ color: temInscritos ? INK : SUBTLE }} />
+                    {temInscritos && (
+                      <span
+                        className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full dot-pulse"
+                        style={{ background: SUCCESS }}
+                      />
+                    )}
+                  </div>
+                  <span
+                    className={`${jakarta.className} num text-[12px] font-bold`}
+                    style={{ color: temInscritos ? INK : SUBTLE }}
+                  >
+                    {inscritos.length} ativo{inscritos.length !== 1 ? "s" : ""}
+                  </span>
+                </>
+              )}
+            </div>
+
+            {!loading && (
+              <div
+                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border"
+                style={{ borderColor: LINE, background: BG }}
+                title="Inscritos que cancelaram o recebimento (ativo = false)"
+              >
+                <UserX size={13} style={{ color: descadastradosCount > 0 ? MUTED : SUBTLE }} />
                 <span
-                  className={`${jakarta.className} num text-[12px] font-bold`}
-                  style={{ color: temInscritos ? INK : SUBTLE }}
+                  className={`${jakarta.className} num text-[12px] font-semibold`}
+                  style={{ color: descadastradosCount > 0 ? MUTED : SUBTLE }}
                 >
-                  {inscritos.length} inscrito{inscritos.length !== 1 ? "s" : ""}
+                  {descadastradosCount} descadastrado{descadastradosCount !== 1 ? "s" : ""}
                 </span>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -474,7 +504,7 @@ export default function PortalNewsletter() {
             <Panel noPad className="anim-fade-up lg:sticky lg:top-4">
               <PanelHeader
                 title="Base de leads"
-                subtitle="E-mails capturados no portal"
+                subtitle="E-mails ativos na newsletter"
                 badge={
                   temInscritos ? (
                     <span

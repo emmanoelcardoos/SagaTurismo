@@ -57,6 +57,7 @@ const ROTAS_SEM_HERO = [
   "/privacidade",
   "/termos",
   "/app-turismo",
+  "/newsletter",
 ];
 
 const ROTAS_SEM_HEADER = ["/portal-servicos", "/not-found.tsx"];
